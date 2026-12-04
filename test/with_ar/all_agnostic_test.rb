@@ -1685,6 +1685,12 @@ module ArelExtensions
       def test_exists_in_subquery
         assert User.where(User.where(nil).arel.exists).first
       end
+
+      def test_or_keeps_in_predicates_on_different_columns_with_same_values
+        values = %w[Lucas toto]
+        res = User.where(name: values).or(User.where(other: values)).order(:name).pluck(:name)
+        assert_equal %w[Lucas Test], res
+      end
     end
   end
 end

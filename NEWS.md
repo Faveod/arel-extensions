@@ -2,6 +2,12 @@
 
 ## [unreleased]
 
+- `or` no longer drops an `IN` predicate on one column when the other side has an `IN`
+  predicate with the same values on another column. `where(name: %w[a b]).or(where(other: %w[a b]))`
+  used to generate only `name IN ('a', 'b')`, silently. Rails extracts the predicates that both
+  sides share, and two such predicates compared as equal, because their comparison relies on the
+  `==` of the attribute, which builds an always truthy node. Same fix as #42, for the node of
+  `where(column: [values])` (Rails >= 6.1).
 - An attribute from the `arel_table` of a model now gets its type from its type caster. The
   type caster knows that type. Before, `coalesce` and `case` asked the database for it.
 - `column_of` now reflects a table on the database that owns that table. Before, it always

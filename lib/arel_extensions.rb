@@ -256,6 +256,18 @@ class Arel::Nodes::Binary
   end
 end
 
+# `where(col: [...])` builds a HomogeneousIn (Rails >= 6.1), which compares its
+# attribute with the `==` that ArelExtensions::Attributes overrides. Its hash
+# tells attributes apart, but not node classes, hence the class check.
+if defined?(Arel::Nodes::HomogeneousIn)
+  class Arel::Nodes::HomogeneousIn
+    def eql?(other)
+      self.class == other.class && hash == other.hash
+    end
+    alias == eql?
+  end
+end
+
 class Arel::Nodes::Equality
   include ArelExtensions::Comparators
   include ArelExtensions::DateDuration
