@@ -18,7 +18,7 @@
 - MS SQL: support for `regexp_replace` is added, but note that this requires an
   extension or a paid subscription so don't expect it to work out-of-the-box for
   freely distributed versions of the MS SQL Server.
-- `=~` / `!~` no longer blindly rewrite a Ruby `Regexp` into POSIX bracket expressions. 
+- `=~` / `!~` no longer blindly rewrite a Ruby `Regexp` into POSIX bracket expressions.
   It's now translated per database, only where the engine's dialect actually differs from Ruby's,
   so matches behave like Ruby's own regexp engine (MySQL/MariaDB and PostgreSQL, so far),
   including MySQL < 8.0.4 / MariaDB < 10.0.5's older, non-PCRE engine: `\b`/`\B` (word
@@ -39,6 +39,9 @@
   # => (FIND_IN_SET('2', my_table.list) > 0) OR (FIND_IN_SET('3', my_table.list) > 0)
   ```
   It was previously reported in [README.md](README.md) to work, but in reality it never did.
+- `or` no longer drops an `IN` predicate on one column when the other side has an `IN`
+  predicate with the same values on another column (as in
+  `where(name: %w[a b]).or(where(other: %w[a b]))`.) Affects Rails >= 6.1.
 
 ## Release v2.5.0/v1.7.0 (02-09-2026)
 
