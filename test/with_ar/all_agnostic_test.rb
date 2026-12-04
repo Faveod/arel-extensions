@@ -1685,6 +1685,24 @@ module ArelExtensions
       def test_exists_in_subquery
         assert User.where(User.where(nil).arel.exists).first
       end
+
+      def test_or_expression_containing_select_in
+        # Overriding `==` in `Attributes` caused an issue in Rails 6.1+ where passing
+        # the same values for a `IN` query in the lhs and rhs of an `OR` omitted
+        # the rhs entirely.
+        values = %w[Lucas toto]
+        res = User.where(name: values).order(:name).pluck(:name)
+        assert_equal %w[Lucas], res
+        res = User.where(name: values).or(User.where(other: values)).order(:name).pluck(:name)
+        assert_equal %w[Lucas Test], res
+        res =
+          User.where(name: values)
+            .or(User.where(other: values))
+            .or(User.where(comments: values))
+            .order(:name)
+            .pluck(:name)
+        assert_equal %w[Lucas Test], res
+      end
     end
   end
 end
