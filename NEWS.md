@@ -2,6 +2,8 @@
 
 ## [unreleased]
 
+## Release v2.6.0/v1.8.0 (07-12-2026)
+
 - An attribute from the `arel_table` of a model now gets its type from its type caster. The
   type caster knows that type. Before, `coalesce` and `case` asked the database for it.
 - `column_of` now reflects a table on the database that owns that table. Before, it always
